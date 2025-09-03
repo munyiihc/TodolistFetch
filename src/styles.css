@@ -1,0 +1,313 @@
+/* ================== Tema negro & dorado (final) — comentado línea a línea ================== */
+/* ---- Fuente ---- */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap'); /* Cargamos fuente Inter en varios pesos */
+
+/* ---- Variables del tema ---- */
+:root{
+  --black-0:#0a0a0a;      /* Negro profundo para fondos globales */
+  --black-1:#0f0f10;      /* Negro principal del body */
+  --black-2:#151517;      /* Negro para tarjetas */
+  --black-3:#1b1b1e;      /* Negro para inputs/tabla */
+  --gold:#D4AF37;         /* Dorado principal (acentos) */
+  --gold-2:#b99224;       /* Dorado sombra (degradados) */
+  --ink:#ececec;          /* Texto principal claro */
+  --muted:#9da0a6;        /* Texto secundario apagado */
+  --amber:#ffb020;        /* Ámbar para advertencias */
+  --red:#ff5e74;          /* Rojo para acciones peligrosas */
+
+  --radius:14px;          /* Radio de borde general */
+  --border:1px solid rgba(255,255,255,.08); /* Borde translúcido sutil */
+  --shadow:0 10px 24px rgba(0,0,0,.45);     /* Sombra de tarjetas */
+  --ring:0 0 0 3px rgba(212,175,55,.28);    /* Anillo de foco dorado */
+
+  --pad-card:18px;        /* Padding compacto de tarjetas */
+  --gap:12px;             /* Separación compacta entre elementos */
+}
+
+/* ---- Reset y base ---- */
+*{ box-sizing:border-box } /* Incluimos padding/border en el cálculo de width/height */
+html,body,#root{ height:100% } /* Aseguramos altura total para layouts pegajosos */
+body{
+  margin:0; /* Quitamos margen por defecto del body */
+  font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif; /* Tipografía base */
+  color:var(--ink); /* Texto claro predeterminado */
+  background:
+    radial-gradient(900px 480px at 85% -10%, rgba(212,175,55,.07), transparent 60%), /* Halo dorado sutil de fondo */
+    var(--black-1); /* Negro principal como base */
+  letter-spacing:.2px; /* Un poco de tracking para legibilidad en oscuro */
+}
+
+/* ================== Layout general con CSS Grid ================== */
+.contenedor{
+  max-width:1100px;           /* Limita el ancho de la app en desktop */
+  margin:0 auto;              /* Centra horizontalmente */
+  padding:36px 16px 72px;     /* Respiración alrededor del contenido */
+  display:grid;               /* Activamos grid para distribuir las tarjetas */
+  grid-template-columns: 360px 1fr; /* Columna izquierda fija (360px) + columna derecha flexible */
+  grid-auto-rows: min-content; /* Las filas se ajustan al alto mínimo necesario */
+  gap:16px;                   /* Separación entre columnas y filas */
+}
+
+/* ---- Título principal arriba ocupando 2 columnas ---- */
+.titulo{
+  grid-column:1 / -1;         /* El título se extiende por ambas columnas */
+  margin:0 0 6px;             /* Pequeño margen inferior */
+  text-align:center;          /* Centrado horizontal */
+  font-size: clamp(26px, 3.5vw, 40px); /* Tamaño fluido según ancho de pantalla */
+  font-weight:800;            /* Peso fuerte para jerarquía */
+  letter-spacing:.6px;        /* Un toque de tracking elegante */
+  color:var(--ink);           /* Texto claro */
+}
+.titulo::after{
+  content:"";                 /* Pseudo-elemento para línea decorativa */
+  display:block;              /* Ocupa toda la línea */
+  width:120px; height:2px;    /* Largo y grosor de la línea */
+  margin:10px auto 2px;       /* Centrada con espacio arriba/abajo */
+  background: linear-gradient(90deg, transparent, var(--gold), transparent); /* Degradado dorado al centro */
+  box-shadow: 0 0 18px rgba(212,175,55,.45); /* Brillo suave dorado */
+}
+
+/* ================== Mapeo por posición (sin tocar tu JSX) ================== */
+/* 1ª tarjeta (FormUsuario) -> arriba a la izquierda y sticky */
+.contenedor > .tarjeta:first-of-type{
+  grid-column:1;              /* Va en la columna izquierda */
+  grid-row:2;                 /* En la fila 2 (debajo del título) */
+  position:sticky;            /* Se queda fija cuando hacemos scroll */
+  top:16px;                   /* Distancia al borde superior de la ventana */
+  align-self:start;           /* Alineada al inicio de su celda */
+}
+
+/* 2ª tarjeta (FormTarea) -> debajo del usuario, misma columna */
+.contenedor > .tarjeta:nth-of-type(2){
+  grid-column:1;              /* Columna izquierda */
+  grid-row:3;                 /* En la fila 3 (debajo de la de usuario) */
+  z-index:2;                  /* Por encima del contenido desplazable para ver siempre informacion necesaria */
+}
+
+/* 3ª tarjeta (ListaTareas) -> columna derecha ocupando la altura de dos filas */
+.contenedor > .tarjeta:last-of-type{
+  grid-column:2;              /* Columna derecha */
+  grid-row:2 / span 2;        /* Empieza en la fila 2 y ocupa dos filas */
+  align-self:start;           /* Pegada arriba de su columna */
+  max-height: calc(100vh - 120px); /* Limita su altura a la ventana para evitar scroll global */
+  overflow:auto;              /* Activa scroll interno si hay muchas filas */
+}
+
+/* ================== Tarjetas (aspecto visual) ================== */
+.tarjeta{
+  background: linear-gradient(180deg, rgba(212,175,55,.02), rgba(255,255,255,.0)), var(--black-2); /* Fondo negro con velo dorado */
+  border: var(--border);      /* Borde translúcido sutil */
+  border-radius: var(--radius); /* Bordes redondeados */
+  box-shadow: var(--shadow);  /* Sombra para profundidad */
+  padding: var(--pad-card);   /* Espaciado interno compacto */
+}
+
+/* Títulos internos de cada tarjeta */
+.tarjeta h2{
+  margin: 0 0 8px;            /* Margen inferior corto */
+  font-size: 18px;            /* Tamaño compacto */
+  font-weight: 700;           /* Peso fuerte moderado */
+  letter-spacing:.3px;        /* Un poco de tracking */
+}
+.tarjeta h3{
+  margin: 4px 0 8px;          /* Márgenes compactos */
+  font-size: 14px;            /* Tamaño pequeño */
+  color: var(--muted);        /* Color secundario */
+}
+
+/* ================== Formularios (inputs, bloques, checkbox) ================== */
+.etiqueta{
+  display:block;              /* Ocupa una línea completa */
+  margin:6px 0 4px;           /* Márgenes compactos arriba/abajo */
+  font-size:12px;             /* Letra pequeña */
+  color: var(--muted);        /* Color grisáceo */
+}
+
+/* Campos de texto principales */
+.entrada1,.entrada{
+  width:100%;                 /* Ocupar ancho disponible */
+  appearance:none;            /* Sin estilos nativos del navegador */
+  background: var(--black-3); /* Fondo negro específico para inputs */
+  color: var(--ink);          /* Texto claro */
+  border: 1px solid rgba(255,255,255,.10); /* Borde sutil claro */
+  border-radius: 10px;        /* Esquinas redondeadas */
+  padding:10px 12px;          /* Espaciado interno compacto */
+  outline:none;               /* Sin outline azul nativo */
+  transition:.18s ease;       /* Transición suave en focus/hover */
+}
+.entrada1::placeholder,.entrada::placeholder{ color:#7e828e } /* Placeholder gris discreto */
+.entrada1:focus,.entrada:focus{
+  border-color: var(--gold);  /* Borde dorado al enfocar */
+  box-shadow: var(--ring);    /* Anillo de foco dorado */
+}
+
+/* Agrupadores de controles */
+.fila-botones{
+  display:flex;               /* Botones en fila */
+  flex-wrap:wrap;             /* Permite salto a otra línea si no caben */
+  gap:10px;                   /* Separación entre botones */
+  margin-top:8px;             /* Espacio superior respecto a inputs */
+}
+.bloque{
+  display:flex;               /* Inputs y botones en línea */
+  flex-wrap:wrap;             /* Salto si el ancho no alcanza */
+  gap:10px;                   /* Separación entre elementos */
+  align-items:flex-end;       /* Alinea por la base (útil con botones) */
+  padding-top:10px;           /* Espacio superior interno */
+  margin-top:8px;             /* Separación con bloque previo */
+  border-top:1px dashed rgba(255,255,255,.08); /* Separador sutil punteado */
+}
+
+/* Checkbox personalizada (usando tu clase .checkbox) */
+.checkbox{
+  display:flex;               /* Caja y texto en línea */
+  align-items:center;         /* Centrado vertical */
+  gap:8px;                    /* Separación entre caja y texto */
+  color:var(--ink);           /* Texto claro */
+  font-size:13px;             /* Tamaño pequeño */
+}
+.checkbox input{
+  width:20px; height:20px;    /* Tamaño compacto de la caja */
+  appearance:none;            /* Quitamos estilo nativo */
+  cursor:pointer;             /* Cursor de mano */
+  border-radius:6px;          /* Bordes redondeados */
+  border:1px solid rgba(255,255,255,.15); /* Borde sutil */
+  background:#111;            /* Fondo oscuro */
+  display:grid;               /* Para centrar el pseudo-check */
+  place-items:center;         /* Centro perfecto */
+  transition:.18s;            /* Transición suave al marcar */
+}
+.checkbox input:checked{
+  background: linear-gradient(180deg, var(--gold), var(--gold-2)); /* Relleno dorado al marcar */
+  border-color: transparent;  /* Oculta el borde */
+  box-shadow: 0 6px 14px rgba(212,175,55,.25); /* Glow dorado */
+}
+.checkbox input:checked::after{
+  content:"✔";                /* Símbolo de check */
+  color:#0a0a0a;              /* Color negro para contraste sobre dorado */
+  font-weight:900;            /* Grueso fuerte */
+  font-size:13px;             /* Tamaño acorde a la caja */
+}
+
+/* ================== Botones (default, primario, advertencia, peligro) ================== */
+.btn{
+  --bg: linear-gradient(180deg, #202023, #151518); /* Fondo gris-negruzco por defecto */
+  border: 1px solid rgba(212,175,55,.28); /* Borde con tinte dorado */
+  background: var(--bg);          /* Aplica el fondo definido arriba */
+  color: var(--ink);              /* Texto claro */
+  font-weight: 700;               /* Peso fuerte para legibilidad */
+  letter-spacing:.3px;            /* Tracking leve */
+  padding:10px 14px;              /* Padding compacto */
+  border-radius:10px;             /* Bordes redondeados suaves */
+  cursor:pointer;                 /* Pulso de mano */
+  transition: transform .08s ease, box-shadow .2s ease, filter .2s ease; /* Transiciones sutiles */
+  box-shadow: 0 8px 18px rgba(0,0,0,.35); /* Sombra para relieve */
+}
+.btn:hover{ transform: translateY(-1px); filter: brightness(1.05); } /* Flota levemente al pasar el ratón */
+.btn:active{ transform: translateY(1px) scale(.98); } /* Efecto hundido al hacer click */
+
+/* Botón primario dorado (crear, añadir) */
+.btn-primario{
+  --bg: linear-gradient(180deg, var(--gold), var(--gold-2)); /* Degradado dorado */
+  border:none;                    /* Sin borde externo */
+  color:#0a0a0a;                  /* Texto negro para contraste */
+  box-shadow: 0 10px 20px rgba(212,175,55,.28), inset 0 -2px 0 rgba(0,0,0,.32); /* Sombra y brillo interno */
+}
+
+/* Botón advertencia (vaciar lista) */
+.btn-advertencia{
+  --bg: linear-gradient(180deg, var(--amber), #e39b1f); /* Degradado ámbar */
+  border:none;                    /* Sin borde */
+  color:#0a0a0a;                  /* Texto negro */
+  box-shadow: 0 8px 16px rgba(255,176,32,.25); /* Sombra cálida */
+}
+
+/* Botón peligro (borrar) en rojo */
+.btn-peligro{
+  --bg: linear-gradient(180deg, #ff6a7c, #e14c64); /* Degradado rojo */
+  border:none;                    /* Sin borde */
+  color:#0a0a0a;                  /* Texto negro */
+  box-shadow: 0 8px 16px rgba(255,106,124,.28); /* Sombra roja */
+}
+
+/* ================== Alertas (éxito / error) ================== */
+.alerta{
+  margin-top:10px;                /* Separación respecto a controles */
+  padding:10px 12px;              /* Espaciado interno */
+  border-radius:10px;             /* Bordes suaves */
+  border: var(--border);          /* Borde sutil */
+  background: #121212;            /* Fondo oscuro para contraste */
+  font-size:13px;                 /* Tamaño discreto */
+}
+.alerta-exito{
+  border-color: rgba(212,175,55,.35); /* Borde con tinte dorado */
+  box-shadow: 0 6px 12px rgba(212,175,55,.18); /* Sombra dorada */
+}
+.alerta-error{
+  border-color: rgba(255,94,116,.35); /* Borde rojizo para error */
+  background: #1a1113;                /* Fondo rojo oscuro */
+  box-shadow: 0 6px 12px rgba(255,94,116,.20); /* Sombra roja */
+}
+
+/* ================== Lista / Tabla de tareas ================== */
+/* Cabecera fija dentro de la tarjeta de la tabla */
+.encabezado-lista{
+  position: sticky;               /* Se mantiene visible al hacer scroll interno */
+  top:0;                          /* Pegada al borde superior de su contenedor */
+  display:flex;                   /* Título y botón en una fila */
+  align-items:center;             /* Centrado vertical */
+  justify-content:space-between;  /* Extremos: título a la izq, botón a la dcha */
+  gap:10px;                       /* Separación entre elementos */
+  padding:8px 0;                  /* Respira verticalmente */
+  margin:0 0 8px;                 /* Separación respecto a la tabla */
+  background: linear-gradient(180deg, rgba(21,21,23,.9), rgba(21,21,23,.65)); /* Velo oscuro para legibilidad */
+  backdrop-filter: blur(6px);     /* Efecto vidrio */
+  z-index:1;                      /* Por encima de filas al hacer scroll */
+  border-bottom:1px solid rgba(255,255,255,.06); /* Línea inferior sutil */
+}
+
+/* Tabla visual */
+.tabla{
+  width:100%;                     /* Ocupa todo el ancho disponible */
+  border-collapse: collapse;      /* Colapsa bordes entre celdas */
+  background: var(--black-3);     /* Fondo oscuro */
+  border: var(--border);          /* Borde sutil alrededor */
+  border-radius: 10px;            /* Esquinas redondeadas */
+  overflow:hidden;                /* Recorta bordes en cabecera/filas */
+  box-shadow: var(--shadow);      /* Sombra para profundidad */
+}
+.tabla thead{
+  background: linear-gradient(180deg, rgba(212,175,55,.12), rgba(212,175,55,.04)); /* Cabecera con velo dorado */
+}
+.tabla th, .tabla td{
+  text-align:left;                /* Alineación izquierda por claridad */
+  padding:10px 12px;              /* Espaciado interno compacto */
+  font-size:13px;                 /* Tamaño de texto discreto */
+  border-bottom: 1px solid rgba(255,255,255,.06); /* Línea separadora entre filas */
+}
+.tabla th{
+  font-weight:700;                /* Más peso en cabeceras */
+  color: var(--gold);             /* Dorado para títulos de columna */
+  letter-spacing:.3px;            /* Un poco de tracking */
+}
+.tabla tbody tr:hover{
+  background:#141417;             /* Resalta fila al pasar el ratón */
+  box-shadow: inset 2px 0 0 var(--gold); /* Barra lateral dorada como guía visual */
+}
+.tabla tbody tr:last-child td{ border-bottom:none } /* Quitamos línea al final */
+.muted{ color: var(--muted) }       /* Texto gris para “No hay tareas” */
+
+/* ================== Móvil / Responsive ================== */
+@media (max-width: 900px){
+  .contenedor{
+    grid-template-columns: 1fr;   /* Pasamos a una sola columna en móvil */
+  }
+  .contenedor > .tarjeta:first-of-type,
+  .contenedor > .tarjeta:nth-of-type(2),
+  .contenedor > .tarjeta:last-of-type{
+    grid-column:1;                /* Todas ocupan la única columna */
+    position: static;             /* Quitamos sticky para evitar solapamientos */
+    max-height: none;             /* Sin límite de alto en móvil */
+    overflow: visible;            /* Sin scroll interno en móvil */
+  }
+}
